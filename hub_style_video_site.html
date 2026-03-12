@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VideoLand</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0f0f0f;color:white}
+
+header{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:12px 20px;background:#111;border-bottom:1px solid #222;position:sticky;top:0;z-index:10}
+.logo{font-size:26px;font-weight:bold}
+.logo span{color:orange}
+.search{flex:1;max-width:600px}
+.search input{width:100%;padding:10px;border-radius:6px;border:none;background:#1d1d1d;color:white}
+.nav a{color:#ddd;margin-left:16px;text-decoration:none;font-size:14px}
+.nav a:hover{color:white}
+
+.categories{display:flex;gap:10px;padding:12px 20px;border-bottom:1px solid #222;overflow-x:auto}
+.cat{background:#1a1a1a;padding:6px 14px;border-radius:20px;font-size:13px;color:#ccc;white-space:nowrap}
+.cat:hover{background:#2a2a2a}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;padding:20px}
+
+.card{background:#181818;border-radius:10px;overflow:hidden;transition:.2s;cursor:pointer}
+.card:hover{transform:scale(1.04)}
+
+.thumb{height:150px;background:#333 url('https://dummyimage.com/400x250/333/aaa') center/cover no-repeat}
+
+.info{padding:10px}
+.title{font-size:14px;margin-bottom:6px}
+.meta{font-size:12px;color:#aaa}
+
+.playerPage{display:none;padding:20px;max-width:1000px;margin:auto}
+.videoBox{background:#000}
+.backBtn{margin-bottom:14px;background:#222;border:none;color:white;padding:8px 14px;border-radius:4px;cursor:pointer}
+
+.upload{display:none;padding:20px;max-width:500px;margin:auto}
+.upload h2{margin-bottom:10px}
+.upload input,.upload textarea{width:100%;margin-bottom:10px;padding:10px;border:none;border-radius:6px;background:#1d1d1d;color:white}
+.upload button{padding:10px;background:orange;border:none;border-radius:6px;font-weight:bold;cursor:pointer}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center}
+.modalBox{background:#1a1a1a;padding:20px;border-radius:8px;width:300px}
+.modalBox input{width:100%;padding:8px;margin-bottom:10px;border:none;border-radius:4px;background:#111;color:white}
+.modalBox button{width:100%;padding:8px;background:orange;border:none;border-radius:4px;cursor:pointer}
+
+footer{padding:30px;text-align:center;border-top:1px solid #222;margin-top:40px;color:#888}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Video<span>Land</span></div>
+
+<div class="search">
+<input id="searchInput" placeholder="Search videos..." onkeyup="searchVideos()">
+</div>
+
+<div class="nav">
+<a href="#" onclick="showHome()">Home</a>
+<a href="#" onclick="showUpload()">Upload</a>
+<a href="#" onclick="openLogin()" id="loginBtn">Login</a>
+</div>
+</header>
+
+<div class="categories">
+<div class="cat">Trending</div>
+<div class="cat">Gaming</div>
+<div class="cat">Technology</div>
+<div class="cat">Music</div>
+<div class="cat">Education</div>
+<div class="cat">Sports</div>
+<div class="cat">Entertainment</div>
+</div>
+
+<section id="home" class="grid">
+
+<div class="card" data-title="gaming highlights" onclick="playVideo('Gaming Highlights')">
+<div class="thumb"></div>
+<div class="info">
+<div class="title">Gaming Highlights</div>
+<div class="meta">1.2M views • 2 days ago</div>
+</div>
+</div>
+
+<div class="card" data-title="tech review" onclick="playVideo('Tech Review')">
+<div class="thumb"></div>
+<div class="info">
+<div class="title">Tech Review</div>
+<div class="meta">540K views • 1 week ago</div>
+</div>
+</div>
+
+<div class="card" data-title="music video" onclick="playVideo('Music Video')">
+<div class="thumb"></div>
+<div class="info">
+<div class="title">Music Video</div>
+<div class="meta">2M views • 3 days ago</div>
+</div>
+</div>
+
+<div class="card" data-title="football skills" onclick="playVideo('Football Skills')">
+<div class="thumb"></div>
+<div class="info">
+<div class="title">Football Skills</div>
+<div class="meta">890K views • 5 days ago</div>
+</div>
+</div>
+
+</section>
+
+<section id="player" class="playerPage">
+<button class="backBtn" onclick="showHome()">⬅ Back</button>
+
+<div class="videoBox">
+<video width="100%" controls>
+<source src="sample.mp4" type="video/mp4">
+</video>
+</div>
+
+<h2 id="videoTitle"></h2>
+<p style="color:#aaa">Channel • 1M subscribers</p>
+<p style="color:#aaa">Views: <span id="viewCount">0</span></p>
+<button onclick="likeVideo()" style="background:orange;border:none;padding:8px 12px;border-radius:6px;cursor:pointer">👍 Like (<span id="likeCount">0</span>)</button>
+
+<div id="comments" style="margin-top:20px">
+<h3>Comments</h3>
+<input id="commentInput" placeholder="Write a comment..." style="width:100%;padding:8px;border-radius:6px;border:none;background:#1d1d1d;color:white;margin-bottom:10px">
+<button onclick="addComment()" style="background:orange;border:none;padding:6px 12px;border-radius:6px;cursor:pointer">Post</button>
+<div id="commentList" style="margin-top:15px"></div>
+</div>
+</section>
+
+<section id="upload" class="upload">
+<h2>Upload Video</h2>
+<input placeholder="Video Title">
+<textarea placeholder="Video Description"></textarea>
+<input type="file">
+<button>Upload</button>
+</section>
+
+<div class="modal" id="loginModal">
+ <div class="modalBox">
+  <h3>Login</h3>
+  <input id="username" placeholder="Username">
+  <button onclick="loginUser()">Login</button>
+ </div>
+</div>
+
+<footer>
+© 2026 VideoLand • GitHub Video Streaming Template
+</footer>
+
+<script>
+function playVideo(title){
+ document.getElementById('home').style.display='none'
+ document.getElementById('upload').style.display='none'
+ document.getElementById('player').style.display='block'
+ document.getElementById('videoTitle').innerText=title
+ addView()
+ window.scrollTo(0,0)
+}
+
+function showHome(){
+ document.getElementById('home').style.display='grid'
+ document.getElementById('player').style.display='none'
+ document.getElementById('upload').style.display='none'
+}
+
+function showUpload(){
+ document.getElementById('home').style.display='none'
+ document.getElementById('player').style.display='none'
+ document.getElementById('upload').style.display='block'
+}
+
+function searchVideos(){
+ let input=document.getElementById('searchInput').value.toLowerCase()
+ let cards=document.querySelectorAll('.card')
+
+ cards.forEach(card=>{
+  let title=card.getAttribute('data-title')
+  card.style.display = title.includes(input) ? 'block' : 'none'
+ })
+}
+
+let views=localStorage.getItem('videoland_views')||0
+let likes=localStorage.getItem('videoland_likes')||0
+
+function addView(){
+ views++
+ localStorage.setItem('videoland_views',views)
+ document.getElementById('viewCount').innerText=views
+}
+
+function likeVideo(){
+ likes++
+ localStorage.setItem('videoland_likes',likes)
+ document.getElementById('likeCount').innerText=likes
+}
+
+function loadComments(){
+ let list=document.getElementById('commentList')
+ if(!list) return
+ let comments=JSON.parse(localStorage.getItem('videoland_comments')||'[]')
+ list.innerHTML=''
+ comments.forEach(c=>{
+  let div=document.createElement('div')
+  div.style.padding='6px 0'
+  div.style.borderBottom='1px solid #333'
+  div.innerText=c
+  list.appendChild(div)
+ })
+}
+
+function addComment(){
+ let input=document.getElementById('commentInput')
+ if(!input.value.trim()) return
+ let comments=JSON.parse(localStorage.getItem('videoland_comments')||'[]')
+ comments.push(input.value)
+ localStorage.setItem('videoland_comments',JSON.stringify(comments))
+ input.value=''
+ loadComments()
+}
+
+function openLogin(){
+ document.getElementById('loginModal').style.display='flex'
+}
+
+function loginUser(){
+ let name=document.getElementById('username').value
+ if(!name) return
+ localStorage.setItem('videoland_user',name)
+ document.getElementById('loginBtn').innerText=name
+ document.getElementById('loginModal').style.display='none'
+}
+
+window.onload=function(){
+ if(localStorage.getItem('videoland_user')){
+  document.getElementById('loginBtn').innerText=localStorage.getItem('videoland_user')
+ }
+ if(document.getElementById('viewCount')){
+  document.getElementById('viewCount').innerText=views
+ }
+ if(document.getElementById('likeCount')){
+  document.getElementById('likeCount').innerText=likes
+ }
+ loadComments()
+}
+</script>
+
+</body>
+</html>
